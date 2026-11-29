@@ -171,7 +171,8 @@ class TestSigner(SimpleTestCase):
         )
 
     def test_valid_sep(self):
-        separators = ["/", "*sep*", ","]
+        # Characters between "Z" and "a" aren't in the base64 alphabet.
+        separators = ["/", "*sep*", ",", "[", "\\", "]", "^", "`"]
         for sep in separators:
             signer = signing.Signer(key="predictable-secret", sep=sep)
             self.assertEqual(
@@ -182,7 +183,8 @@ class TestSigner(SimpleTestCase):
     def test_invalid_sep(self):
         """should warn on invalid separator"""
         msg = (
-            "Unsafe Signer separator: %r (cannot be empty or consist of only A-z0-9-_=)"
+            "Unsafe Signer separator: %r (cannot be empty or consist of only "
+            "A-Za-z0-9-_=)"
         )
         separators = ["", "-", "abc"]
         for sep in separators:
